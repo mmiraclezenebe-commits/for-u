@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Just For You 💖</title>
+  <style>
+    :root {
+      --bg-1: #17030d;
+      --bg-2: #34081e;
+      --bg-3: #520e2e;
+      --card-bg: rgba(255, 240, 246, 0.085);
+      --card-border: rgba(255, 190, 218, 0.25);
+      --text-main: #fff7fa;
+      --text-soft: #f4cade;
+      --rose: #ff4888;
+      --rose-light: #ff8cb6;
+      --gold: #ffd494;
+      --rose-glow: rgba(255, 72, 136, 0.48);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 18% 12%, rgba(255, 72, 136, 0.3) 0%, transparent 46%),
+                  radial-gradient(circle at 86% 84%, rgba(255, 175, 130, 0.2) 0%, transparent 45%),
+                  linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 36px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #heartsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: all 0.35s ease;
+    }
+
+    .step-dot.active {
+      width: 28px;
+      background: linear-gradient(90deg, var(--rose), var(--gold));
+      box-shadow: 0 0 14px var(--rose-glow);
+    }
+
+    .step-dot.done {
+      background: rgba(255, 110, 162, 0.8);
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 28px 22px 24px;
+      box-shadow: 0 24px 64px rgba(10, 0, 6, 0.65),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      animation: cardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .step-panel {
+      display: none;
+    }
+
+    .step-panel.active {
+      display: block;
+      animation: fadeSlide 0.36s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 110, 160, 0.16);
+      border: 1px solid rgba(255, 195, 220, 0.28);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #ffe3ee;
+      margin-bottom: 14px;
+    }
+
+    .hero-heart {
+      width: 82px;
+      height: 82px;
+      margin: 2px auto 16px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 95, 150, 0.55), rgba(148, 22, 74, 0.3));
+      border: 1px solid rgba(255, 195, 220, 0.38);
+      box-shadow: 0 0 34px rgba(255, 72, 136, 0.48);
+      animation: heartbeat 2.1s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.09); }
+      34% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #fff;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 23px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-soft);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .question-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 195, 220, 0.24);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .question-main {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .question-sub {
+      font-size: 13.5px;
+      color: #ffd3e4;
+      min-height: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .choice-arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+      min-height: 60px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4585 0%, #ff7aa8 55%, #ffd08d 100%);
+      color: #290514;
+      box-shadow: 0 10px 26px var(--rose-glow);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 14px 32px rgba(255, 72, 136, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffe8f1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-soft:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-back {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 14px 16px;
+    }
+
+    /* Step 2: Love Meter + Date Choices */
+    .meter-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 195, 220, 0.2);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .meter-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffe8f2;
+      margin-bottom: 6px;
+    }
+
+    .meter-value {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    input[type="range"].love-slider {
+      width: 100%;
+      accent-color: #ff5994;
+      cursor: pointer;
+      height: 8px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #ffc1da;
+      font-weight: 700;
+      margin: 6px 0 9px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .choice-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .choice-card .emoji {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .choice-card .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .choice-card.selected {
+      background: rgba(255, 72, 136, 0.26);
+      border-color: #ff7aa8;
+      box-shadow: 0 0 20px rgba(255, 72, 136, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Step 3: Tap-to-Reveal Reasons */
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .reason-card {
+      min-height: 118px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 195, 220, 0.25);
+      background: linear-gradient(145deg, rgba(255, 72, 136, 0.2), rgba(255, 255, 255, 0.05));
+      padding: 12px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.28s ease;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    .reason-card .tap-cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .reason-card .tap-emoji {
+      font-size: 26px;
+    }
+
+    .reason-card .tap-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffe3ee;
+    }
+
+    .reason-card .tap-hint {
+      font-size: 11px;
+      color: #f4b8d0;
+    }
+
+    .reason-card .reason-reveal {
+      display: none;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #fff4f8;
+    }
+
+    .reason-card .reason-reveal strong {
+      display: block;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .reason-card.opened {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 212, 148, 0.24);
+    }
+
+    .reason-card.opened .tap-cover {
+      display: none;
+    }
+
+    .reason-card.opened .reason-reveal {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .open-progress {
+      text-align: center;
+      font-size: 12.5px;
+      color: #ffd3e4;
+      margin-bottom: 4px;
+    }
+
+    /* Step 4: Grand Finale Love Letter + Date Pass + Kisses */
+    .date-pass {
+      background: linear-gradient(135deg, rgba(255, 72, 136, 0.22), rgba(255, 212, 148, 0.16));
+      border: 1.5px dashed rgba(255, 212, 148, 0.6);
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .pass-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pass-main {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .pass-sub {
+      font-size: 12.5px;
+      color: #ffe2ee;
+    }
+
+    .love-letter {
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 210, 228, 0.22);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .love-letter p {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #fff3f8;
+    }
+
+    .signature {
+      margin-top: 12px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 15.5px;
+      color: var(--gold);
+    }
+
+    .kiss-status {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffd8e8;
+      min-height: 20px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: rgba(34, 6, 20, 0.95);
+      color: #fff;
+      border: 1px solid rgba(255, 145, 190, 0.5);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 50;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heartsCanvas"></canvas>
+
+  <main class="app-shell">
+    <div class="steps-bar" aria-label="Progress">
+      <div class="step-dot active" data-step="1"></div>
+      <div class="step-dot" data-step="2"></div>
+      <div class="step-dot" data-step="3"></div>
+      <div class="step-dot" data-step="4"></div>
+    </div>
+
+    <section class="glass-card">
+      <!-- STEP 1: Do You Love Me? + Yes Replaces No -->
+      <div class="step-panel active" id="step1">
+        <div style="text-align:center;">
+          <span class="badge">💖 Just For You</span>
+        </div>
+        <div class="hero-heart">❤️</div>
+        <h1 id="welcomeHeading">Hey My Love ✨</h1>
+        <p class="subtitle">
+          I made this little corner just for us. Answer one honest question first...
+        </p>
+
+        <div class="question-box">
+          <div class="question-main" id="loveQuestion">Do you love me? 💖</div>
+          <div class="question-sub" id="questionSub">Go ahead, pick an answer 😉</div>
+        </div>
+
+        <div class="choice-arena" id="choiceArena">
+          <button type="button" class="btn btn-primary" id="yesBtn">Yes 💖</button>
+          <button type="button" class="btn btn-soft" id="noBtn">No 🙈</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Love Meter + Dream Date Choice -->
+      <div class="step-panel" id="step2">
+        <div style="text-align:center;">
+          <span class="badge">🌹 Step 2 · Our Romance</span>
+        </div>
+        <h2>I Knew It! 🥰</h2>
+        <p class="subtitle" style="margin-bottom: 14px;">
+          Show me how much, and pick our next date!
+        </p>
+
+        <div class="meter-box">
+          <div class="meter-label">How much do you love me?</div>
+          <div class="meter-value" id="meterValue">100% — So Much! 💖</div>
+          <input type="range" min="10" max="100" value="100" class="love-slider" id="loveSlider" />
+        </div>
+
+        <div class="section-label">Pick Our Next Romantic Date</div>
+        <div class="choices-grid" id="momentChoices">
+          <button type="button" class="choice-card" data-choice="🌹 Candlelight Dinner">
+            <span class="emoji">🌹</span>
+            <span class="label">Candlelight Dinner</span>
+          </button>
+          <button type="button" class="choice-card" data-choice="🌙 Midnight Walk & Kisses">
+            <span class="emoji">🌙</span>
+            <span class="label">Midnight Walk &amp; Kisses</span>
+          </button>
+          <button type="button" class="choice-card" data-choice="🎬 Cozy Movie & Cuddles">
+            <span class="emoji">🎬</span>
+            <span class="label">Cozy Movie &amp; Cuddles</span>
+          </button>
+          <button type="button" class="choice-card" data-choice="🍦 Sweet Dessert & Drives">
+            <span class="emoji">🍦</span>
+            <span class="label">Sweet Dessert &amp; Drives</span>
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft btn-back" data-go="1">←</button>
+          <button type="button" class="btn btn-primary" id="toStep3Btn">Next Surprise 💌</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Tap-to-Reveal Reasons Why I Love You -->
+      <div class="step-panel" id="step3">
+        <div style="text-align:center;">
+          <span class="badge">✨ Step 3 · Little Secrets</span>
+        </div>
+        <h2>4 Reasons I Adore You 💕</h2>
+        <p class="subtitle" style="margin-bottom: 12px;">
+          Tap each glowing heart to unlock what's inside!
+        </p>
+
+        <div class="reasons-grid" id="reasonsGrid">
+          <button type="button" class="reason-card">
+            <div class="tap-cover">
+              <span class="tap-emoji">💖</span>
+              <span class="tap-title">Reason #1</span>
+              <span class="tap-hint">Tap to open</span>
+            </div>
+            <div class="reason-reveal">
+              <strong>Your Smile ✨</strong>
+              One look at your smile makes my entire day brighter.
+            </div>
+          </button>
+
+          <button type="button" class="reason-card">
+            <div class="tap-cover">
+              <span class="tap-emoji">🌹</span>
+              <span class="tap-title">Reason #2</span>
+              <span class="tap-hint">Tap to open</span>
+            </div>
+            <div class="reason-reveal">
+              <strong>Your Laugh 🎶</strong>
+              It's genuinely my favorite sound in the whole world.
+            </div>
+          </button>
+
+          <button type="button" class="reason-card">
+            <div class="tap-cover">
+              <span class="tap-emoji">🌙</span>
+              <span class="tap-title">Reason #3</span>
+              <span class="tap-hint">Tap to open</span>
+            </div>
+            <div class="reason-reveal">
+              <strong>Your Heart 💞</strong>
+              So warm, kind, and impossible not to fall for.
+            </div>
+          </button>
+
+          <button type="button" class="reason-card">
+            <div class="tap-cover">
+              <span class="tap-emoji">✨</span>
+              <span class="tap-title">Reason #4</span>
+              <span class="tap-hint">Tap to open</span>
+            </div>
+            <div class="reason-reveal">
+              <strong>Our Vibe 🥰</strong>
+              Every simple moment feels magical when I'm with you.
+            </div>
+          </button>
+        </div>
+
+        <div class="open-progress" id="openProgress">0 of 4 opened</div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft btn-back" data-go="2">←</button>
+          <button type="button" class="btn btn-primary" id="toStep4Btn">Open Final Letter 💝</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Grand Finale Love Letter + Date Pass + Virtual Kisses -->
+      <div class="step-panel" id="step4">
+        <div style="text-align:center;">
+          <span class="badge">❤️ Forever Yours</span>
+        </div>
+        <div class="hero-heart" style="width:68px; height:68px; font-size:32px; margin-bottom:12px;">💌</div>
+        <h2 id="finalHeading">You Have My Whole Heart ❤️</h2>
+        <p class="subtitle" style="margin-bottom: 14px;">
+          Screenshot this pass anytime you want to redeem it!
+        </p>
+
+        <div class="date-pass">
+          <div class="pass-kicker">🎟️ Official Romantic Date Pass</div>
+          <div class="pass-main" id="chosenDateText">🌹 Candlelight Dinner</div>
+          <div class="pass-sub" id="passLoveLevel">Love Level: ∞% Forever</div>
+        </div>
+
+        <div class="love-letter">
+          <p id="loveNoteText"></p>
+          <div class="signature" id="signatureText"></div>
+        </div>
+
+        <div class="kiss-status" id="kissStatus"></div>
+
+        <div class="btn-stack" style="margin-top: 12px;">
+          <button type="button" class="btn btn-primary" id="kissBtn">
+            Tap to Send Me a Kiss 💋
+          </button>
+          <div class="btn-row" style="margin-top: 0;">
+            <button type="button" class="btn btn-soft" data-go="2">Change Date</button>
+            <button type="button" class="btn btn-soft" id="replayBtn">Replay ↺</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // PERSONALIZE HERE: Edit her name, question, and your love letter!
+    // =========================================================================
+    const CONFIG = {
+      herName: "My Love",
+      yourName: "Forever Yours",
+      questionText: "Do you love me? 💖",
+      loveNote: "Out of everyone in this world, my heart still chooses you every single day. Thank you for being my happiness, my peace, and my favorite love story."
+    };
+
+    const state = {
+      step: 1,
+      noAttempts: 0,
+      noReplaced: false,
+      lovePercent: "100% — So Much! 💖",
+      selectedDate: "",
+      openedReasons: 0,
+      kisses: 0
+    };
+
+    const dots = document.querySelectorAll(".step-dot");
+    const panels = document.querySelectorAll(".step-panel");
+    const toastEl = document.getElementById("toast");
+
+    const welcomeHeading = document.getElementById("welcomeHeading");
+    const loveQuestion = document.getElementById("loveQuestion");
+    const questionSub = document.getElementById("questionSub");
+    const choiceArena = document.getElementById("choiceArena");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+
+    const loveSlider = document.getElementById("loveSlider");
+    const meterValue = document.getElementById("meterValue");
+    const momentCards = document.querySelectorAll("#momentChoices .choice-card");
+    const toStep3Btn = document.getElementById("toStep3Btn");
+
+    const reasonCards = document.querySelectorAll("#reasonsGrid .reason-card");
+    const openProgress = document.getElementById("openProgress");
+    const toStep4Btn = document.getElementById("toStep4Btn");
+
+    const finalHeading = document.getElementById("finalHeading");
+    const chosenDateText = document.getElementById("chosenDateText");
+    const passLoveLevel = document.getElementById("passLoveLevel");
+    const loveNoteText = document.getElementById("loveNoteText");
+    const signatureText = document.getElementById("signatureText");
+    const kissBtn = document.getElementById("kissBtn");
+    const kissStatus = document.getElementById("kissStatus");
+    const replayBtn = document.getElementById("replayBtn");
+
+    welcomeHeading.textContent = `Hey ${CONFIG.herName} ✨`;
+    loveQuestion.textContent = CONFIG.questionText;
+    loveNoteText.textContent = CONFIG.loveNote;
+    signatureText.textContent = `— ${CONFIG.yourName}`;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
+    }
+
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      panels.forEach((p, idx) => p.classList.toggle("active", idx + 1 === stepNum));
+      dots.forEach((d, idx) => {
+        const s = idx + 1;
+        d.classList.toggle("active", s === stepNum);
+        d.classList.toggle("done", s < stepNum);
+      });
+    }
+
+    document.querySelectorAll("[data-go]").forEach((btn) => {
+      btn.addEventListener("click", () => goToStep(Number(btn.dataset.go)));
+    });
+
+    // Step 1: Playful "No" refuses & "Yes" replaces "No"
+    function acceptLove() {
+      burstHearts(24);
+      goToStep(2);
+    }
+
+    yesBtn.addEventListener("click", acceptLove);
+
+    noBtn.addEventListener("click", () => {
+      if (state.noReplaced) {
+        acceptLove();
+        return;
+      }
+
+      state.noAttempts += 1;
+
+      if (state.noAttempts === 1) {
+        questionSub.textContent = "Nice try! That button refuses to say No 🥺";
+        noBtn.textContent = "Are you sure? 🙈";
+        noBtn.style.transform = "translateY(-10px) scale(0.92)";
+        yesBtn.style.transform = "scale(1.06)";
+      } else if (state.noAttempts === 2) {
+        questionSub.textContent = "Oops! Yes took over that side 💕";
+        choiceArena.insertBefore(noBtn, yesBtn);
+        noBtn.textContent = "Still No? 🥺";
+        noBtn.style.transform = "scale(0.86)";
+        yesBtn.style.transform = "scale(1.08)";
+      } else {
+        state.noReplaced = true;
+        questionSub.textContent = "No is gone! Only Yes exists now ❤️";
+        noBtn.textContent = "Yes 💖";
+        noBtn.classList.remove("btn-soft");
+        noBtn.classList.add("btn-primary");
+        noBtn.style.transform = "scale(1)";
+        yesBtn.style.transform = "scale(1)";
+        burstHearts(16);
+      }
+    });
+
+    // Step 2: Playful Love Slider + Date Choice
+    loveSlider.addEventListener("input", () => {
+      const val = Number(loveSlider.value);
+      if (val < 50) {
+        meterValue.textContent = "Nice try... boosting to ∞% 💖";
+      } else if (val < 95) {
+        meterValue.textContent = `${val}% — Getting warmer 💕`;
+      } else {
+        meterValue.textContent = "1000% — Beyond Measure! ❤️‍🔥";
+      }
+      state.lovePercent = val >= 95 ? "1000% — Beyond Measure! ❤️‍🔥" : "∞% Forever 💖";
+    });
+
+    loveSlider.addEventListener("change", () => {
+      if (Number(loveSlider.value) < 75) {
+        loveSlider.value = 100;
+        meterValue.textContent = "1000% — Beyond Measure! ❤️‍🔥";
+        state.lovePercent = "1000% — Beyond Measure! ❤️‍🔥";
+        showToast("Only maximum love allowed! 😘");
+      }
+    });
+
+    momentCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        momentCards.forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        state.selectedDate = card.dataset.choice;
+      });
+    });
+
+    toStep3Btn.addEventListener("click", () => {
+      if (!state.selectedDate) {
+        showToast("Pick one romantic date first 💕");
+        return;
+      }
+      goToStep(3);
+    });
+
+    // Step 3: Tap-to-Reveal Reasons
+    reasonCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        if (!card.classList.contains("opened")) {
+          card.classList.add("opened");
+          state.openedReasons += 1;
+          openProgress.textContent = `${state.openedReasons} of 4 opened 💖`;
+          burstHearts(10);
+        }
+      });
+    });
+
+    toStep4Btn.addEventListener("click", () => {
+      if (state.openedReasons < 4) {
+        showToast("Tap all 4 hearts first ✨");
+        return;
+      }
+      finalHeading.textContent = `Always You, ${CONFIG.herName} ❤️`;
+      chosenDateText.textContent = state.selectedDate;
+      passLoveLevel.textContent = `Love Level: ${state.lovePercent}`;
+      goToStep(4);
+      burstHearts(30);
+    });
+
+    // Step 4: Virtual Kisses & Replay
+    kissBtn.addEventListener("click", () => {
+      state.kisses += 1;
+      burstHearts(18, ["💋", "💖", "❤️", "🌹"]);
+      if (state.kisses === 1) {
+        kissStatus.textContent = "1 kiss received! 🥰";
+      } else if (state.kisses < 5) {
+        kissStatus.textContent = `${state.kisses} kisses sent! Keep going 😘`;
+      } else if (state.kisses < 10) {
+        kissStatus.textContent = `${state.kisses} kisses! My heart is melting ❤️‍🔥`;
+      } else {
+        kissStatus.textContent = `${state.kisses} kisses!! I owe you real ones soon 💋💖`;
+      }
+    });
+
+    replayBtn.addEventListener("click", () => {
+      state.noAttempts = 0;
+      state.noReplaced = false;
+      state.kisses = 0;
+      questionSub.textContent = "Go ahead, pick an answer 😉";
+      choiceArena.appendChild(noBtn);
+      noBtn.textContent = "No 🙈";
+      noBtn.classList.remove("btn-primary");
+      noBtn.classList.add("btn-soft");
+      noBtn.style.transform = "scale(1)";
+      yesBtn.style.transform = "scale(1)";
+      kissStatus.textContent = "";
+      goToStep(1);
+    });
+
+    // Ambient Floating Hearts Canvas
+    const heartsCanvas = document.getElementById("heartsCanvas");
+    const hctx = heartsCanvas.getContext("2d");
+    let floaters = [];
+    let bursts = [];
+
+    function resizeCanvas() {
+      heartsCanvas.width = window.innerWidth;
+      heartsCanvas.height = window.innerHeight;
+      floaters = Array.from({ length: 22 }, () => ({
+        x: Math.random() * heartsCanvas.width,
+        y: Math.random() * heartsCanvas.height,
+        vy: Math.random() * 0.45 + 0.25,
+        size: Math.random() * 10 + 11,
+        alpha: Math.random() * 0.28 + 0.12,
+        char: Math.random() > 0.35 ? "💖" : "🌹"
+      }));
+    }
+
+    function burstHearts(count, customSymbols) {
+      const symbols = customSymbols || ["💖", "❤️", "💕", "🌹", "✨"];
+      for (let i = 0; i < count; i++) {
+        bursts.push({
+          x: heartsCanvas.width * (0.2 + Math.random() * 0.6),
+          y: heartsCanvas.height * (0.45 + Math.random() * 0.35),
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: -(Math.random() * 3.8 + 1.8),
+          alpha: 1,
+          size: Math.random() * 12 + 16,
+          char: symbols[i % symbols.length]
+        });
+      }
+    }
+
+    function animate() {
+      hctx.clearRect(0, 0, heartsCanvas.width, heartsCanvas.height);
+
+      for (const f of floaters) {
+        f.y -= f.vy;
+        if (f.y < -30) {
+          f.y = heartsCanvas.height + 20;
+          f.x = Math.random() * heartsCanvas.width;
+        }
+        hctx.save();
+        hctx.globalAlpha = f.alpha;
+        hctx.font = `${f.size}px system-ui, sans-serif`;
+        hctx.fillText(f.char, f.x, f.y);
+        hctx.restore();
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.alpha -= 0.014;
+        if (b.alpha <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        hctx.save();
+        hctx.globalAlpha = b.alpha;
+        hctx.font = `${b.size}px system-ui, sans-serif`;
+        hctx.fillText(b.char, b.x, b.y);
+        hctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animate();
+  </script>
+</body>
+</html>
